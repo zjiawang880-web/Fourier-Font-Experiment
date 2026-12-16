@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fourier Type Lab | Original Typeface</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #edf4fa;
+    color: #12314e;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #12314e;
+    color: white;
+    padding: 24px 5%;
+}
+
+header h1 {
+    font-size: 26px;
+    letter-spacing: 1px;
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+    color: #c7e0f6;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+main {
+    max-width: 1400px;
+    margin: 20px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 16px;
+}
+
+.panel {
+    background: #fff;
+    padding: 19px;
+    border: 1px solid #cbdfee;
+    border-radius: 13px;
+    margin-bottom: 16px;
+}
+
+h2 {
+    font-size: 17px;
+    margin: 0 0 14px;
+}
+
+.field {
+    margin-bottom: 16px;
+}
+
+label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+select,
+input[type="text"] {
+    width: 100%;
+    border: 1px solid #a8c9df;
+    border-radius: 8px;
+    padding: 9px;
+    background: white;
+    color: #12314e;
+    font-size: 14px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #1579cc;
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+button {
+    background: #176eb3;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 10px 13px;
+    cursor: pointer;
+}
+
+button.alt {
+    background: #d9eaf8;
+    color: #164a73;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.small {
+    font-size: 12px;
+    color: #58778c;
+    line-height: 1.7;
+}
+
+.stage {
+    background: #e9f2fa;
+    padding: 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+#status {
+    font-size: 12px;
+    color: #195e93;
+    line-height: 1.65;
+}
+
+canvas {
+    display: block;
+    background: white;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #d8e8f4;
+    border-radius: 9px;
+    margin: auto;
+}
+
+.compare {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.compare > div {
+    text-align: center;
+    border: 1px solid #d4e4ef;
+    padding: 8px;
+    border-radius: 9px;
+}
+
+.compare b {
+    font-size: 12px;
+}
+
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.formula {
+    background: #f0f7fd;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12px;
+}
+
+th,
+td {
+    padding: 7px;
+    border-bottom: 1px solid #e1ecf5;
+    text-align: right;
+}
+
+th:first-child,
+td:first-child {
+    text-align: left;
+}
+
+#coeffBox {
+    max-height: 280px;
+    overflow: auto;
+}
+
+.filehint {
+    margin-top: 5px;
+    min-height: 18px;
+}
+
+@media (max-width: 850px) {
+    main {
+        grid-template-columns: 1fr;
+    }
+
+    .compare {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .split {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>FOURIER / TYPE LAB</h1>
+
+    <p>
+        Original Typeface → Contour Sampling →
+        Fourier Transform → Synchronous Epicycles → Export SVG
+    </p>
+</header>
+
+<main>
+
+<aside>
+
+<section class="panel">
+
+    <h2>01 · Letterform & Experiment Settings</h2>
+
+    <div class="field">
+        <label for="source">Original Typeface</label>
+
+        <select id="source" disabled>
+            <option value="original">
+                Original Dodecagonal Typeface
+            </option>
+        </select>
+
+        <div id="uploadStatus" class="small filehint">
+            Loading the original typeface...
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="glyph">
+            Enter a Letter
+            <span id="letterNote" class="small">Font mode</span>
+        </label>
+
+        <input
+            id="glyph"
+            type="text"
+            maxlength="1"
+            value="A"
+            disabled
+        >
+    </div>
+
+    <div class="field">
+        <label for="k">
+            Fourier Frequency Range K
+            <span id="kv">12</span>
+        </label>
+
+        <input
+            id="k"
+            type="range"
+            min="1"
+            max="60"
+            value="12"
+            disabled
+        >
+
+        <div class="small">
+            Retain coefficients from −K to +K
+            (up to 2K + 1 components per contour).
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="speed">
+            Animation Speed
+            <span id="speedv">1.0×</span>
+        </label>
+
+        <input
+            id="speed"
+            type="range"
+            min="1"
+            max="30"
+            value="10"
+            disabled
+        >
+    </div>
+
+    <div class="field">
+        <label for="contour">
+            Contour for Coefficient Table
+        </label>
+
+        <select id="contour" disabled></select>
+    </div>
+
+    <div class="buttons">
+        <button id="play" disabled>
+            ▶ Play Full Process
+        </button>
+
+        <button class="alt" id="step" disabled>
+            Next Step
+        </button>
+
+        <button class="alt" id="reset" disabled>
+            Reset
+        </button>
+
+        <button class="alt" id="final" disabled>
+            Final Letterform
+        </button>
+
+        <button id="export" disabled>
+            Export SVG
+        </button>
+    </div>
+
+    <p id="status">Preparing the experiment...</p>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>02 · Six Stages of the Experiment</h2>
+
+    <div id="stage" class="stage">Ready</div>
+
+    <ol class="small">
+        <li>Display the original custom letterform</li>
+
+        <li>Extract and sample outer and inner contours</li>
+
+        <li>Calculate real DFT coefficients</li>
+
+        <li>Rotate epicycles for all contours together</li>
+
+        <li>Draw all reconstructed contours together</li>
+
+        <li>Display the result and export editable SVG</li>
+    </ol>
+
+</section>
+
+</aside>
+
+
+<div>
+
+<section class="panel">
+
+    <h2>03 · Live Fourier Reconstruction</h2>
+
+    <canvas id="view" width="620" height="620"></canvas>
+
+    <p id="info" class="small">Original letterform</p>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>04 · Final Letterform (Including Counters)</h2>
+
+    <canvas
+        id="result"
+        width="520"
+        height="520"
+        style="max-width: 340px"
+    ></canvas>
+
+    <p class="small">
+        The result changes instantly when K changes.
+        Small K can deform or overlap contours.
+    </p>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>05 · Frequency Comparison</h2>
+
+    <div id="comparison" class="compare"></div>
+
+</section>
+
+
+<div class="split">
+
+<section class="panel">
+
+    <h2>06 · Fourier Equations</h2>
+
+    <div class="formula">
+
+        <b>Contour points:</b>
+
+        z[n] = x[n] + i·y[n]
+
+        <p>
+            <b>Discrete Fourier Transform:</b><br>
+            C[k] = (1/N) Σ z[n] · exp(−i·2πkn/N)
+        </p>
+
+        <p>
+            <b>Reconstruction:</b><br>
+            ẑ(t) = Σ C[k] · exp(i·2πkt)
+        </p>
+
+        N = 256; −K ≤ k ≤ K
+
+    </div>
+
+    <p class="small">
+        The epicycles are sorted by amplitude for display.
+        Their summation order does not affect the result.
+    </p>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>07 · Calculated Coefficients</h2>
+
+    <div id="coeffBox">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>k</th>
+                    <th>Re</th>
+                    <th>Im</th>
+                    <th>Amplitude</th>
+                    <th>Phase (°)</th>
+                </tr>
+            </thead>
+
+            <tbody id="rows"></tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+</div>
+
+</div>
+
+</main>
+
+
+<script>
+
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const N = 256;
+const S = 520;
+const STEP = 2;
+
+const ctx = $("view").getContext("2d");
+
+const resultCtx = $("result").getContext("2d");
+
+
+// ==========================================
+// ORIGINAL DODECAGONAL TYPEFACE
+// ==========================================
+
+const FONT_FILE = "./DodecagonalFont-Regular.ttf";
+
+const FONT_FAMILY = "FourierOriginalTypeface";
+
+let fontReady = false;
+
+let shapes = [];
+
+let selected = 0;
+
+let stage = 0;
+
+let t = 0;
+
+let playing = false;
+
+let raf = 0;
+
+let lastTime = 0;
+
+
+// ==========================================
+// 01. LETTERFORM SELECTION
+// ==========================================
+
+function getLetter() {
+
+    return ($("glyph").value || "A")
+        .slice(0, 1)
+        .toUpperCase();
+
+}
+
+function fontSpec() {
+
+    return `390px "${FONT_FAMILY}"`;
+
+}
+
+
+// ==========================================
+// 02. RENDER ORIGINAL LETTERFORM
+// ==========================================
+
+function originalCanvas() {
+
+    const c = document.createElement("canvas");
+
+    c.width = S;
+    c.height = S;
+
+    const g = c.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    g.fillStyle = "#000";
+
+    g.font = fontSpec();
+
+    g.textAlign = "center";
+
+    g.textBaseline = "middle";
+
+    g.fillText(getLetter(), 260, 280);
+
+    return c;
+
+}
+
+
+// ==========================================
+// 03. BUILD BINARY MASK
+// ==========================================
+
+function buildMask(c) {
+
+    const pixels = c.getContext("2d", {
+        willReadFrequently: true
+    }).getImageData(0, 0, S, S).data;
+
+    const G = S / STEP;
+
+    const mask = new Uint8Array(G * G);
+
+    for (let y = 0; y < G; y++) {
+
+        for (let x = 0; x < G; x++) {
+
+            const ix =
+                ((y * STEP + 1) * S +
+                (x * STEP + 1)) * 4;
+
+            mask[y * G + x] =
+                pixels[ix + 3] > 120 ? 1 : 0;
+
+        }
+
+    }
+
+    return { mask, G };
+
+}
+
+
+// ==========================================
+// 04. UNIFORM CONTOUR SAMPLING
+// ==========================================
+
+function sample(points) {
+
+    const lens = [];
+
+    let total = 0;
+
+    for (let i = 0; i < points.length; i++) {
+
+        const a = points[i];
+
+        const b = points[(i + 1) % points.length];
+
+        const d = Math.hypot(
+            b[0] - a[0],
+            b[1] - a[1]
+        );
+
+        lens.push(d);
+
+        total += d;
+
+    }
+
+    if (!total) return [];
+
+    const out = [];
+
+    let j = 0;
+    let base = 0;
+
+    for (let n = 0; n < N; n++) {
+
+        const distance = total * n / N;
+
+        while (
+            j < points.length - 1 &&
+            base + lens[j] < distance
+        ) {
+
+            base += lens[j];
+
+            j++;
+
+        }
+
+        const a = points[j];
+
+        const b = points[(j + 1) % points.length];
+
+        const f = lens[j]
+            ? (distance - base) / lens[j]
+            : 0;
+
+        out.push([
+
+            a[0] + (b[0] - a[0]) * f,
+
+            a[1] + (b[1] - a[1]) * f
+
+        ]);
+
+    }
+
+    return out;
+
+}
+
+
+// ==========================================
+// 05. EXTRACT OUTER AND INNER CONTOURS
+// ==========================================
+
+function extract(mask, G) {
+
+    const edges = new Map();
+
+    const on = (x, y) =>
+
+        x >= 0 &&
+        y >= 0 &&
+        x < G &&
+        y < G &&
+        mask[y * G + x] === 1;
+
+    function add(x, y, x2, y2) {
+
+        const key = x + "," + y;
+
+        if (!edges.has(key)) {
+
+            edges.set(key, []);
+
+        }
+
+        edges.get(key).push([x2, y2]);
+
+    }
+
+    for (let y = 0; y < G; y++) {
+
+        for (let x = 0; x < G; x++) {
+
+            if (!on(x, y)) continue;
+
+            if (!on(x, y - 1))
+                add(x, y, x + 1, y);
+
+            if (!on(x + 1, y))
+                add(x + 1, y, x + 1, y + 1);
+
+            if (!on(x, y + 1))
+                add(x + 1, y + 1, x, y + 1);
+
+            if (!on(x - 1, y))
+                add(x, y + 1, x, y);
+
+        }
+
+    }
+
+    const loops = [];
+
+    let safety = 0;
+
+    while (edges.size && safety++ < 25000) {
+
+        const first = edges.keys().next().value;
+
+        let key = first;
+
+        let pts = [];
+
+        let guard = 0;
+
+        while (guard++ < 300000) {
+
+            const [x, y] = key.split(",").map(Number);
+
+            pts.push([x * STEP, y * STEP]);
+
+            const choices = edges.get(key);
+
+            if (!choices?.length) break;
+
+            const next = choices.pop();
+
+            if (!choices.length) {
+
+                edges.delete(key);
+
+            }
+
+            key = next.join(",");
+
+            if (key === first) break;
+
+        }
+
+        if (pts.length > 25) {
+
+            loops.push(pts);
+
+        }
+
+    }
+
+    loops.sort((a, b) => b.length - a.length);
+
+    return loops
+
+        .slice(0, 30)
+
+        .map(sample)
+
+        .filter(a => a.length === N);
+
+}
+
+
+// ==========================================
+// 06. DISCRETE FOURIER TRANSFORM
+// ==========================================
+
+function dft(points) {
+
+    const out = [];
+
+    for (let k = -60; k <= 60; k++) {
+
+        let re = 0;
+
+        let im = 0;
+
+        for (let n = 0; n < N; n++) {
+
+            const a = -2 * Math.PI * k * n / N;
+
+            const co = Math.cos(a);
+
+            const si = Math.sin(a);
+
+            const x = points[n][0] - 260;
+
+            const y = points[n][1] - 260;
+
+            re += x * co - y * si;
+
+            im += x * si + y * co;
+
+        }
+
+        re /= N;
+
+        im /= N;
+
+        out.push({
+
+            k,
+
+            re,
+
+            im,
+
+            amp: Math.hypot(re, im),
+
+            phase: Math.atan2(im, re)
+
+        });
+
+    }
+
+    return out;
+
+}
+
+
+// ==========================================
+// 07. SELECT FOURIER COMPONENTS
+// ==========================================
+
+function components(shape, K) {
+
+    return shape.cs
+
+        .filter(c => Math.abs(c.k) <= K)
+
+        .sort((a, b) => b.amp - a.amp);
+
+}
+
+
+// ==========================================
+// 08. ROTATING VECTOR POSITION
+// ==========================================
+
+function position(cs, time, details = false) {
+
+    let x = 0;
+
+    let y = 0;
+
+    const parts = [];
+
+    for (const c of cs) {
+
+        const a =
+            c.phase + 2 * Math.PI * c.k * time;
+
+        const nx = x + c.amp * Math.cos(a);
+
+        const ny = y + c.amp * Math.sin(a);
+
+        if (details) {
+
+            parts.push([x, y, nx, ny, c.amp]);
+
+        }
+
+        x = nx;
+
+        y = ny;
+
+    }
+
+    return details
+        ? { x, y, parts }
+        : [x, y];
+
+}
+
+
+// ==========================================
+// 09. RECONSTRUCT ALL CONTOURS
+// ==========================================
+
+function reconstructed(K, progress = 1) {
+
+    const count = Math.max(
+
+        2,
+
+        Math.min(N, Math.ceil(N * progress))
+
+    );
+
+    return shapes.map(s => {
+
+        const cs = components(s, K);
+
+        return Array.from(
+            { length: count },
+
+            (_, i) => {
+
+                const [x, y] = position(cs, i / N);
+
+                return [260 + x, 260 + y];
+
+            }
+        );
+
+    });
+
+}
+
+
+// ==========================================
+// 10. DRAW VECTOR PATHS
+// ==========================================
+
+function drawCombined(
+    g,
+    contours,
+    filled = true,
+    color = "#157dd0",
+    width = 2.7
+) {
+
+    const path = new Path2D();
+
+    for (const pts of contours) {
+
+        if (!pts.length) continue;
+
+        path.moveTo(pts[0][0], pts[0][1]);
+
+        for (let i = 1; i < pts.length; i++) {
+
+            path.lineTo(pts[i][0], pts[i][1]);
+
+        }
+
+        if (filled) {
+
+            path.closePath();
+
+        }
+
+    }
+
+    if (filled) {
+
+        g.fillStyle = color;
+
+        g.fill(path, "evenodd");
+
+    } else {
+
+        g.strokeStyle = color;
+
+        g.lineWidth = width;
+
+        g.stroke(path);
+
+    }
+
+}
+
+
+// ==========================================
+// 11. FINAL LETTERFORM PREVIEW
+// ==========================================
+
+function drawResult() {
+
+    resultCtx.fillStyle = "white";
+
+    resultCtx.fillRect(0, 0, S, S);
+
+    if (shapes.length) {
+
+        drawCombined(
+
+            resultCtx,
+
+            reconstructed(+$("k").value),
+
+            true
+
+        );
+
+    }
+
+}
+
+
+// ==========================================
+// 12. DRAW FULL EXPERIMENT
+// ==========================================
+
+function draw() {
+
+    ctx.fillStyle = "white";
+
+    ctx.fillRect(0, 0, 620, 620);
+
+    ctx.save();
+
+    ctx.translate(50, 50);
+
+    const K = +$("k").value;
+
+
+    // STAGE 1: ORIGINAL LETTERFORM
+
+    if (stage === 0) {
+
+        if (window.currentOriginal) {
+
+            ctx.drawImage(window.currentOriginal, 0, 0);
+
+        }
+
+    }
+
+
+    // STAGE 2: CONTOUR SAMPLING
+
+    else if (stage === 1) {
+
+        for (const s of shapes) {
+
+            drawCombined(
+                ctx,
+                [s.pts],
+                false,
+                "#889cae",
+                1.3
+            );
+
+            for (let i = 0; i < N; i += 4) {
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    s.pts[i][0],
+                    s.pts[i][1],
+                    2.2,
+                    0,
+                    2 * Math.PI
+                );
+
+                ctx.fillStyle = "#197dc1";
+
+                ctx.fill();
+
+            }
+
+        }
+
+    }
+
+
+    // STAGE 3: DFT CALCULATION
+
+    else if (stage === 2 && shapes.length) {
+
+        for (const s of shapes) {
+
+            drawCombined(
+                ctx,
+                [s.pts],
+                false,
+                "#d5dfe9",
+                1
+            );
+
+        }
+
+        const cs = components(shapes[selected], K);
+
+        ctx.fillStyle = "#194e78";
+
+        ctx.font = "14px monospace";
+
+        ctx.textAlign = "left";
+
+        ctx.fillText(
+
+            `N = 256     K = ${K}     Components = ${cs.length}`,
+
+            20,
+
+            35
+
+        );
+
+        ctx.fillText(
+
+            "C[k] = Σ z[n] exp(-i 2πkn/N) / N",
+
+            20,
+
+            65
+
+        );
+
+        ctx.font = "12px monospace";
+
+        cs.slice(0, 10).forEach((c, i) => {
+
+            ctx.fillText(
+
+                `k=${c.k}   amplitude=${c.amp.toFixed(2)}   phase=${(c.phase * 180 / Math.PI).toFixed(1)}°`,
+
+                20,
+
+                105 + i * 27
+
+            );
+
+        });
+
+    }
+
+
+    // STAGE 6: FINAL LETTERFORM
+
+    else if (stage === 5) {
+
+        drawCombined(ctx, reconstructed(K), true);
+
+    }
+
+
+    // STAGE 4 & 5: EPICYCLES AND RECONSTRUCTION
+
+    else {
+
+        for (const s of shapes) {
+
+            drawCombined(
+                ctx,
+                [s.pts],
+                false,
+                "#d5dfe9",
+                1
+            );
+
+        }
+
+        drawCombined(
+
+            ctx,
+
+            reconstructed(K, Math.max(0.005, t)),
+
+            false,
+
+            "#157dd0",
+
+            2.7
+
+        );
+
+        shapes.forEach((shape, i) => {
+
+            const chain = position(
+
+                components(shape, K),
+
+                t,
+
+                true
+
+            );
+
+            const outer = i === 0;
+
+            const circle = outer
+
+                ? "rgba(228,79,65,.20)"
+
+                : "rgba(149,65,205,.24)";
+
+            const vector = outer
+
+                ? "rgba(228,79,65,.55)"
+
+                : "rgba(149,65,205,.6)";
+
+            for (const [x, y, nx, ny, r] of chain.parts) {
+
+                ctx.beginPath();
+
+                ctx.arc(
+
+                    260 + x,
+
+                    260 + y,
+
+                    r,
+
+                    0,
+
+                    2 * Math.PI
+
+                );
+
+                ctx.strokeStyle = circle;
+
+                ctx.lineWidth = 0.8;
+
+                ctx.stroke();
+
+                ctx.beginPath();
+
+                ctx.moveTo(260 + x, 260 + y);
+
+                ctx.lineTo(260 + nx, 260 + ny);
+
+                ctx.strokeStyle = vector;
+
+                ctx.lineWidth = 1;
+
+                ctx.stroke();
+
+            }
+
+            ctx.beginPath();
+
+            ctx.arc(
+
+                260 + chain.x,
+
+                260 + chain.y,
+
+                4,
+
+                0,
+
+                2 * Math.PI
+
+            );
+
+            ctx.fillStyle = outer
+
+                ? "#ec5245"
+
+                : "#9b41c8";
+
+            ctx.fill();
+
+        });
+
+    }
+
+    ctx.restore();
+
+    $("info").textContent = [
+
+        "Original imported letterform",
+
+        "256 points sampled on each extracted contour",
+
+        "Real Fourier coefficients calculated",
+
+        "Epicycles for all contours rotate simultaneously",
+
+        "All contours reconstruct simultaneously",
+
+        "Finished letterform with preserved counters"
+
+    ][stage];
+
+    drawResult();
+
+}
+
+
+// ==========================================
+// 13. COEFFICIENT TABLE
+// ==========================================
+
+function updateTable() {
+
+    const K = +$("k").value;
+
+    const cs = components(shapes[selected], K);
+
+    $("rows").innerHTML = cs.slice(0, 18).map(c => `
+
+        <tr>
+
+            <td>${c.k}</td>
+
+            <td>${c.re.toFixed(2)}</td>
+
+            <td>${c.im.toFixed(2)}</td>
+
+            <td>${c.amp.toFixed(2)}</td>
+
+            <td>
+                ${(c.phase * 180 / Math.PI).toFixed(1)}
+            </td>
+
+        </tr>
+
+    `).join("");
+
+    $("kv").textContent = K;
+
+    $("speedv").textContent =
+        (+$("speed").value / 10).toFixed(1) + "×";
+
+    $("status").textContent =
+
+        `${shapes.length} contour(s), ${N} points per contour; K=${K}, ${cs.length} frequency component(s) in the selected contour.`;
+
+}
+
+
+// ==========================================
+// 14. FREQUENCY COMPARISONS
+// ==========================================
+
+function comparisons() {
+
+    const ks = [3, 8, 20, 60];
+
+    $("comparison").innerHTML = ks.map((k, i) => `
+
+        <div>
+
+            <canvas
+                id="mini${i}"
+                width="260"
+                height="260"
+            ></canvas>
+
+            <b>K = ${k}</b>
+
+        </div>
+
+    `).join("");
+
+    ks.forEach((k, i) => {
+
+        const g = $("mini" + i).getContext("2d");
+
+        g.fillStyle = "white";
+
+        g.fillRect(0, 0, 260, 260);
+
+        g.save();
+
+        g.scale(0.5, 0.5);
+
+        drawCombined(
+
+            g,
+
+            reconstructed(k),
+
+            true,
+
+            "#147bc8"
+
+        );
+
+        g.restore();
+
+    });
+
+}
+
+
+// ==========================================
+// 15. ANIMATION CONTROL
+// ==========================================
+
+function pause() {
+
+    playing = false;
+
+    cancelAnimationFrame(raf);
+
+    $("play").textContent = "▶ Play Full Process";
+
+}
+
+function setStage(v) {
+
+    stage = Math.min(5, Math.max(0, v));
+
+    t = stage === 5 ? 1 : 0;
+
+    $("stage").textContent = [
+
+        "① Original Letterform",
+
+        "② Contour Extraction & Sampling",
+
+        "③ DFT Coefficient Calculation",
+
+        "④ Synchronous Epicycles",
+
+        "⑤ Synchronous Path Reconstruction",
+
+        "⑥ Final Letterform"
+
+    ][stage];
+
+    draw();
+
+}
+
+
+// ==========================================
+// 16. INITIALISE EXPERIMENT
+// ==========================================
+
+const experimentButtons = [
+
+    "play",
+
+    "step",
+
+    "reset",
+
+    "final",
+
+    "export",
+
+    "contour"
+
+];
+
+function init() {
+
+    if (!fontReady) return;
+
+    pause();
+
+    window.currentOriginal = originalCanvas();
+
+    const { mask, G } =
+        buildMask(window.currentOriginal);
+
+    shapes = extract(mask, G).map(pts => ({
+
+        pts,
+
+        cs: dft(pts)
+
+    }));
+
+    experimentButtons.forEach(id => {
+
+        $(id).disabled = !shapes.length;
+
+    });
+
+    if (!shapes.length) {
+
+        $("status").textContent =
+            "No filled letterform detected. Select another letter.";
+
+        $("contour").innerHTML = "";
+
+        $("rows").innerHTML = "";
+
+        $("comparison").innerHTML = "";
+
+        setStage(0);
+
+        return;
+
+    }
+
+    selected = 0;
+
+    $("contour").innerHTML = shapes.map((s, i) => `
+
+        <option value="${i}">
+
+            Contour ${i + 1} (${N} points)
+
+        </option>
+
+    `).join("");
+
+    updateTable();
+
+    comparisons();
+
+    setStage(0);
+
+    $("letterNote").textContent = "Font mode";
+
+}
+
+
+// ==========================================
+// 17. ANIMATION LOOP
+// ==========================================
+
+function frame(now) {
+
+    if (!playing) return;
+
+    const dt = Math.max(
+
+        0,
+
+        Math.min(50, now - (lastTime || now))
+
+    );
+
+    lastTime = now;
+
+    if (stage === 3 || stage === 4) {
+
+        t += dt / 8000 * (+$("speed").value / 10);
+
+        if (t >= 1) {
+
+            setStage(stage + 1);
+
+        }
+
+    } else {
+
+        t += dt / 800;
+
+        if (t >= 1) {
+
+            if (stage === 5) {
+
+                pause();
+
+                draw();
+
+                return;
+
+            }
+
+            setStage(stage + 1);
+
+        }
+
+    }
+
+    draw();
+
+    raf = requestAnimationFrame(frame);
+
+}
+
+
+// ==========================================
+// 18. BUTTON EVENTS
+// ==========================================
+
+$("play").onclick = () => {
+
+    if (playing) {
+
+        pause();
+
+        return;
+
+    }
+
+    if (stage === 5) {
+
+        setStage(0);
+
+    }
+
+    playing = true;
+
+    lastTime = 0;
+
+    $("play").textContent = "⏸ Pause";
+
+    raf = requestAnimationFrame(frame);
+
+};
+
+
+$("step").onclick = () => {
+
+    pause();
+
+    setStage(stage + 1);
+
+};
+
+
+$("reset").onclick = () => {
+
+    pause();
+
+    setStage(0);
+
+};
+
+
+$("final").onclick = () => {
+
+    pause();
+
+    setStage(5);
+
+};
+
+
+$("glyph").oninput = () => {
+
+    const letter = $("glyph").value
+
+        .toUpperCase()
+
+        .replace(/[^A-Z]/g, "");
+
+    $("glyph").value = letter;
+
+    if (letter) {
+
+        init();
+
+    }
+
+};
+
+
+$("contour").onchange = () => {
+
+    pause();
+
+    selected = +$("contour").value;
+
+    updateTable();
+
+    draw();
+
+};
+
+
+$("k").oninput = () => {
+
+    pause();
+
+    $("kv").textContent = $("k").value;
+
+    if (shapes.length) {
+
+        updateTable();
+
+    }
+
+    draw();
+
+};
+
+
+$("speed").oninput = () => {
+
+    $("speedv").textContent =
+
+        (+$("speed").value / 10).toFixed(1) + "×";
+
+};
+
+
+// ==========================================
+// 19. EXPORT RECONSTRUCTED SVG
+// ==========================================
+
+$("export").onclick = () => {
+
+    if (!shapes.length) return;
+
+    const K = +$("k").value;
+
+    const path = reconstructed(K).map(pts =>
+
+        pts.map((p, i) =>
+
+            (i ? "L" : "M") +
+
+            p[0].toFixed(2) + " " +
+
+            p[1].toFixed(2)
+
+        ).join(" ") + " Z"
+
+    ).join(" ");
+
+    const svg = `
+
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 520 520"
+        >
+
+            <path
+
+                d="${path}"
+
+                fill="#147ac7"
+
+                fill-rule="evenodd"
+
+            />
+
+        </svg>
+
+    `;
+
+    const url = URL.createObjectURL(
+
+        new Blob([svg], {
+            type: "image/svg+xml"
+        })
+
+    );
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = `Fourier_${getLetter()}_K${K}.svg`;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+
+};
+
+
+// ==========================================
+// 20. AUTOMATICALLY LOAD ORIGINAL FONT
+// ==========================================
+
+async function startProgram() {
+
+    try {
+
+        const face = new FontFace(
+
+            FONT_FAMILY,
+
+            `url("${FONT_FILE}")`
+
+        );
+
+        await face.load();
+
+        document.fonts.add(face);
+
+        await document.fonts.load(
+
+            fontSpec(),
+
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+        );
+
+        fontReady = true;
+
+        $("uploadStatus").textContent =
+
+            "Original typeface loaded. Type A–Z in the letter field.";
+
+        ["glyph", "k", "speed"].forEach(id => {
+
+            $(id).disabled = false;
+
+        });
+
+        init();
+
+    } catch (err) {
+
+        $("uploadStatus").textContent =
+
+            "Font loading failed. Make sure DodecagonalFont-Regular.ttf is in the same folder as index.html.";
+
+        $("status").textContent =
+
+            "The experiment cannot start until the original font is loaded.";
+
+        console.error(err);
+
+    }
+
+}
+
+startProgram();
+
+</script>
+
+</body>
+</html>
